@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.fasterxml.jackson.module.kotlin.readValue
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 
 class FieldsUnwrappingDeserializerTest {
@@ -124,11 +125,11 @@ class FieldsUnwrappingDeserializerTest {
     }
 
     @Test
-    fun `unwraps multi-element array to first element for scalar property`() {
+    fun `throws on multi-element array for scalar property`() {
         val json = """{ "fields": { "title": ["First", "Second"] } }"""
 
-        val result = mapper.readValue<Wrapper<ScalarFields>>(json)
-
-        assertThat(result.fields.title).isEqualTo("First")
+        assertThatThrownBy { mapper.readValue<Wrapper<ScalarFields>>(json) }
+            .hasCauseInstanceOf(IllegalStateException::class.java)
+            .hasMessageContaining("Field 'title' has 2 values but is not a collection type")
     }
 }

@@ -16,11 +16,9 @@ class FieldsUnwrappingDeserializer(
 
     override fun createContextual(ctx: DeserializationContext, property: BeanProperty?): JsonDeserializer<*> {
         val type = property?.type ?: ctx.contextualType
-        val beanDesc = ctx.config.introspect(type)
-        val collProps = beanDesc.findProperties()
+        val collProps = ctx.config.introspect(type).findProperties()
             .filter { it.primaryType.isCollectionLikeType }
-            .map { it.name }
-            .toSet()
+            .mapTo(mutableSetOf()) { it.name }
         return FieldsUnwrappingDeserializer(type, collProps)
     }
 
@@ -31,14 +29,15 @@ class FieldsUnwrappingDeserializer(
 
         val node = p.codec.readTree<ObjectNode>(p)
         val flat = ctx.nodeFactory.objectNode()
-        node.properties().forEach { (k, v) ->
-            if (k in collectionProps) {
-                flat.set<JsonNode>(k, v)
-            } else {
-                flat.set<JsonNode>(k, if (v.isArray && v.size() > 0) v[0] else v)
-            }
-        }
-
+        node.properties().forEach { (k, v) -> flat.set<JsonNode>(k, v.unwrap(k)) }
         return ctx.readTreeAsValue(flat, type)
+    }
+
+    private fun JsonNode.unwrap(key: String): JsonNode {
+        if (key in collectionProps || !isArray) return this
+        check(size() <= 1) {
+            "Field '$key' has ${size()} values but is not a collection type. Declare it as a List?"
+        }
+        return if (size() == 1) get(0) else this
     }
 }
