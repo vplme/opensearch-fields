@@ -1,0 +1,29 @@
+package com.example.movies.model
+
+import com.fasterxml.jackson.core.JsonParser
+import com.fasterxml.jackson.databind.BeanProperty
+import com.fasterxml.jackson.databind.DeserializationContext
+import com.fasterxml.jackson.databind.JavaType
+import com.fasterxml.jackson.databind.JsonDeserializer
+import com.fasterxml.jackson.databind.JsonNode
+import com.fasterxml.jackson.databind.deser.ContextualDeserializer
+import com.fasterxml.jackson.databind.node.ObjectNode
+
+class FieldsUnwrappingDeserializer(
+    private val targetType: JavaType? = null
+) : JsonDeserializer<Any>(), ContextualDeserializer {
+
+    override fun createContextual(ctx: DeserializationContext, property: BeanProperty?): JsonDeserializer<*> {
+        val type = property?.type ?: ctx.contextualType
+        return FieldsUnwrappingDeserializer(type)
+    }
+
+    override fun deserialize(p: JsonParser, ctx: DeserializationContext): Any {
+        val node = p.codec.readTree<ObjectNode>(p)
+        val flat = ctx.nodeFactory.objectNode()
+        node.fields().forEach { (k, v) ->
+            flat.set<JsonNode>(k, if (v.isArray && v.size() > 0) v[0] else v)
+        }
+        return ctx.readTreeAsValue(flat, targetType!!)
+    }
+}

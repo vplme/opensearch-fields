@@ -45,7 +45,7 @@ class MoviesService(
         return response.hits?.hits?.map { hit ->
             MovieSummary(
                 id    = hit.id,
-                title = hit.fields?.get("title")?.firstOrNull() as? String
+                title = hit.fields?.title
             )
         } ?: emptyList()
     }
