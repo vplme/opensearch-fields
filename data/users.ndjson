@@ -1,0 +1,20 @@
+{"index":{"_index":"users","_id":"1"}}
+{"username":"jdoe","email":"john.doe@example.com","name":"John Doe","roles":["admin","developer"]}
+{"index":{"_index":"users","_id":"2"}}
+{"username":"asmith","email":"alice.smith@example.com","name":"Alice Smith","roles":["developer"]}
+{"index":{"_index":"users","_id":"3"}}
+{"username":"bjones","email":"bob.jones@example.com","name":"Bob Jones","roles":["rater"]}
+{"index":{"_index":"users","_id":"4"}}
+{"username":"clee","email":"carol.lee@example.com","name":"Carol Lee","roles":["admin"]}
+{"index":{"_index":"users","_id":"5"}}
+{"username":"dgarcia","email":"diana.garcia@example.com","name":"Diana Garcia","roles":["developer","rater"]}
+{"index":{"_index":"users","_id":"6"}}
+{"username":"ewilson","email":"ethan.wilson@example.com","name":"Ethan Wilson","roles":["rater"]}
+{"index":{"_index":"users","_id":"7"}}
+{"username":"fmartinez","email":"fiona.martinez@example.com","name":"Fiona Martinez","roles":["admin","developer","rater"]}
+{"index":{"_index":"users","_id":"8"}}
+{"username":"gchen","email":"george.chen@example.com","name":"George Chen","roles":["developer"]}
+{"index":{"_index":"users","_id":"9"}}
+{"username":"hpatel","email":"hannah.patel@example.com","name":"Hannah Patel","roles":["rater"]}
+{"index":{"_index":"users","_id":"10"}}
+{"username":"ithompson","email":"ivan.thompson@example.com","name":"Ivan Thompson","roles":["admin","rater"]}

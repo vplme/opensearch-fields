@@ -1,0 +1,7 @@
+package com.example.movies.users.model
+
+data class UserSummary(
+    val id: String? = null,
+    val username: String? = null,
+    val name: String? = null
+)
