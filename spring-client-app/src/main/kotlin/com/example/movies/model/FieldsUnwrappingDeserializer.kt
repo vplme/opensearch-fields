@@ -27,7 +27,7 @@ class FieldsUnwrappingDeserializer(
     override fun deserialize(p: JsonParser, ctx: DeserializationContext): Any {
         val node = p.codec.readTree<ObjectNode>(p)
         val flat = ctx.nodeFactory.objectNode()
-        node.fields().forEach { (k, v) ->
+        node.properties().forEach { (k, v) ->
             if (k in collectionProps) {
                 flat.set<JsonNode>(k, v)
             } else {
