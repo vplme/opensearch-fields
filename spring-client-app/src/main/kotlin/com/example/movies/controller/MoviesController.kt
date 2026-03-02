@@ -1,6 +1,7 @@
 package com.example.movies.controller
 
 import com.example.movies.model.Movie
+import com.example.movies.model.MovieSummary
 import com.example.movies.service.MoviesService
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.*
@@ -16,6 +17,14 @@ class MoviesController(private val moviesService: MoviesService) {
         @RequestParam(required = false) minRating: Float?,
         @RequestParam(required = false) maxYear: Int?
     ): List<Movie> = moviesService.search(q, genre, minRating, maxYear)
+
+    @GetMapping("/quick-search")
+    fun quickSearch(
+        @RequestParam(required = false) q: String?,
+        @RequestParam(required = false) genre: String?,
+        @RequestParam(required = false) minRating: Float?,
+        @RequestParam(required = false) maxYear: Int?
+    ): List<MovieSummary> = moviesService.quickSearch(q, genre, minRating, maxYear)
 
     @GetMapping("/genres")
     fun genres(): List<String> = moviesService.getGenres()

@@ -1,6 +1,7 @@
 package com.example.movies.service
 
 import com.example.movies.model.Movie
+import com.example.movies.model.MovieSummary
 import com.example.movies.model.OpenSearchResponse
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.stereotype.Service
@@ -23,7 +24,29 @@ class MoviesService(
             .body(OpenSearchResponse::class.java)!!
 
         return response.hits?.hits?.map { hit ->
-            hit.source.copy(id = hit.id)
+            hit.source!!.copy(id = hit.id)
+        } ?: emptyList()
+    }
+
+    fun quickSearch(q: String?, genre: String?, minRating: Float?, maxYear: Int?): List<MovieSummary> {
+        val body = mapOf(
+            "query"   to buildQuery(q, genre, minRating, maxYear),
+            "size"    to 50,
+            "_source" to false,
+            "fields"  to listOf("title")
+        )
+
+        val response = restClient.post()
+            .uri("/movies/_search")
+            .body(body)
+            .retrieve()
+            .body(OpenSearchResponse::class.java)!!
+
+        return response.hits?.hits?.map { hit ->
+            MovieSummary(
+                id    = hit.id,
+                title = hit.fields?.get("title")?.firstOrNull() as? String
+            )
         } ?: emptyList()
     }
 
