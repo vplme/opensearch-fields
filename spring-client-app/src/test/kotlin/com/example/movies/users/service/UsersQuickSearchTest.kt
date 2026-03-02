@@ -1,5 +1,6 @@
 package com.example.movies.users.service
 
+import com.example.movies.users.model.UserRole
 import com.example.movies.users.model.UserSummary
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import org.assertj.core.api.Assertions.assertThat
@@ -33,8 +34,8 @@ class UsersQuickSearchTest {
         val results = service.quickSearch(q = "doe", role = null)
 
         assertThat(results).containsExactly(
-            UserSummary(id = "1", username = "jdoe", name = "John Doe"),
-            UserSummary(id = "5", username = "dgarcia", name = "Diana Garcia")
+            UserSummary(id = "1", username = "jdoe", name = "John Doe", roles = listOf(UserRole.ADMIN, UserRole.DEVELOPER)),
+            UserSummary(id = "5", username = "dgarcia", name = "Diana Garcia", roles = listOf(UserRole.RATER))
         )
         server.verify()
     }
@@ -53,7 +54,7 @@ class UsersQuickSearchTest {
     @Test
     fun `sends filters in request body`() {
         server.expect(requestTo("/users/_search"))
-            .andExpect(content().json("""{ "_source": false, "fields": ["username", "name"] }""", false))
+            .andExpect(content().json("""{ "_source": false, "fields": ["username", "name", "roles"] }""", false))
             .andRespond(withSuccess(SINGLE_HIT_RESPONSE, MediaType.APPLICATION_JSON))
 
         val results = service.quickSearch(q = null, role = "admin")
@@ -61,6 +62,7 @@ class UsersQuickSearchTest {
         assertThat(results).hasSize(1)
         assertThat(results[0].username).isEqualTo("clee")
         assertThat(results[0].name).isEqualTo("Carol Lee")
+        assertThat(results[0].roles).containsExactly(UserRole.ADMIN)
         server.verify()
     }
 
@@ -70,8 +72,8 @@ class UsersQuickSearchTest {
           "hits": {
             "total": { "value": 2, "relation": "eq" },
             "hits": [
-              { "_id": "1", "_score": 5.2, "fields": { "username": ["jdoe"], "name": ["John Doe"] } },
-              { "_id": "5", "_score": 4.1, "fields": { "username": ["dgarcia"], "name": ["Diana Garcia"] } }
+              { "_id": "1", "_score": 5.2, "fields": { "username": ["jdoe"], "name": ["John Doe"], "roles": ["admin", "developer"] } },
+              { "_id": "5", "_score": 4.1, "fields": { "username": ["dgarcia"], "name": ["Diana Garcia"], "roles": ["rater"] } }
             ]
           }
         }
@@ -82,7 +84,7 @@ class UsersQuickSearchTest {
           "hits": {
             "total": { "value": 1, "relation": "eq" },
             "hits": [
-              { "_id": "4", "_score": 3.8, "fields": { "username": ["clee"], "name": ["Carol Lee"] } }
+              { "_id": "4", "_score": 3.8, "fields": { "username": ["clee"], "name": ["Carol Lee"], "roles": ["admin"] } }
             ]
           }
         }

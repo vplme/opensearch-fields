@@ -33,7 +33,7 @@ class UsersService(
             "query"   to buildQuery(q, role),
             "size"    to 50,
             "_source" to false,
-            "fields"  to listOf("username", "name")
+            "fields"  to listOf("username", "name", "roles")
         )
 
         val response = restClient.post()
@@ -46,7 +46,8 @@ class UsersService(
             UserSummary(
                 id       = hit.id,
                 username = hit.fields?.username,
-                name     = hit.fields?.name
+                name     = hit.fields?.name,
+                roles    = hit.fields?.roles
             )
         } ?: emptyList()
     }
