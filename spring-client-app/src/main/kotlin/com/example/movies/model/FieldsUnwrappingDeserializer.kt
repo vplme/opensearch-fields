@@ -25,6 +25,10 @@ class FieldsUnwrappingDeserializer(
     }
 
     override fun deserialize(p: JsonParser, ctx: DeserializationContext): Any {
+        val type = checkNotNull(targetType) {
+            "FieldsUnwrappingDeserializer must be resolved via createContextual before deserialize"
+        }
+
         val node = p.codec.readTree<ObjectNode>(p)
         val flat = ctx.nodeFactory.objectNode()
         node.properties().forEach { (k, v) ->
@@ -34,6 +38,7 @@ class FieldsUnwrappingDeserializer(
                 flat.set<JsonNode>(k, if (v.isArray && v.size() > 0) v[0] else v)
             }
         }
-        return ctx.readTreeAsValue(flat, targetType!!)
+
+        return ctx.readTreeAsValue(flat, type)
     }
 }
