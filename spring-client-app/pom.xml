@@ -12,9 +12,9 @@
     </parent>
 
     <groupId>com.example</groupId>
-    <artifactId>movies</artifactId>
+    <artifactId>opensearch-fields</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>movies</name>
+    <name>opensearch-fields</name>
     <description>Movies search app using Spring RestClient + OpenSearch</description>
 
     <properties>
